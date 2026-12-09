@@ -215,6 +215,28 @@ The repository includes a multi-stage `Dockerfile`, `.dockerignore`, and `/api/h
 
 No deployed production URL is claimed by this repository.
 
+## Vercel deployment
+
+Vercel can deploy this repository directly as a Next.js application. The repository includes `vercel.json` with the production build and install commands.
+
+1. Import `https://github.com/garlapati3105-cmd/Findora` into Vercel.
+2. Select the `main` branch and keep the detected Next.js framework.
+3. Add the variables from `.env.example` in Vercel Project Settings → Environment Variables.
+4. Add server-only values to Production, Preview, and Development only where required:
+   - `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY`
+   - `GEMINI_API_KEY`
+   - `GEMINI_VISION_MODEL`
+   - `SUPABASE_ADMIN_EMAILS`
+5. Add browser-safe values:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+6. Deploy with the default Vercel build settings.
+7. In Supabase Auth settings, add the Vercel deployment URL and `/auth` callback path to the allowed redirect URLs.
+8. Apply migrations `0001` through `0006` in Supabase before testing report submission, claims, or recovery.
+9. Verify `https://<your-vercel-domain>/api/health` returns a JSON health response.
+
+Never add `.env.local`, service-role keys, secret keys, or the Gemini key to the repository. Vercel deployment has not been executed or assigned a URL from this workspace.
+
 ## Screenshots
 
 Screenshots are not currently committed because browser capture permission was unavailable during documentation work. Add verified captures to `docs/screenshots/` and reference only those files; do not use fabricated or stale images.
