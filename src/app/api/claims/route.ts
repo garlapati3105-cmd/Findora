@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSupabaseAdmin, getAuthenticatedUser } from "@/lib/supabase/server";
 import { createHash } from "node:crypto";
+import { consumeRateLimit } from "@/lib/security/rate-limit";
 
 function normalized(value: string) { return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 function digest(value: string) { return createHash("sha256").update(normalized(value)).digest("hex"); }
@@ -9,6 +10,8 @@ export async function POST(request: Request) {
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const rate = consumeRateLimit(`claim-start:${user.id}`, 5, 60 * 60 * 1000);
+    if (!rate.allowed) return NextResponse.json({ error: "Too many verification attempts. Please try again later." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } });
     const body = await request.json() as { matchId?: string; claimantName?: string };
     if (!body.matchId || !body.claimantName?.trim()) return NextResponse.json({ error: "A match and claimant name are required." }, { status: 400 });
     const supabase = getSupabaseAdmin();
@@ -19,6 +22,9 @@ export async function POST(request: Request) {
     if (report.error) throw report.error;
     if (report.data.owner_id !== user.id) return NextResponse.json({ error: "Only the lost-item owner can initiate verification." }, { status: 403 });
     if (["recovered", "archived"].includes(report.data.status)) return NextResponse.json({ error: "This report is no longer eligible for verification." }, { status: 409 });
+    const existing = await supabase.from("ownership_claims").select("id").eq("match_id", body.matchId).eq("claimant_id", user.id).not("status", "in", "(rejected)").maybeSingle();
+    if (existing.error) throw existing.error;
+    if (existing.data) return NextResponse.json({ error: "You already have an active claim for this match." }, { status: 409 });
     const questions = [{ id: crypto.randomUUID(), prompt: "Describe one private identifying detail you recorded for this item." }];
     const created = await supabase.from("ownership_claims").insert({ match_id: body.matchId, claimant_id: user.id, claimant_name: body.claimantName.trim(), status: "awaiting_answers", progress_percent: 0, questions, answer_state: { [questions[0].id]: { expectedHash: digest(String(report.data.private_clue_summary)), answered: false } } }).select("id, match_id, claimant_name, status, progress_percent, questions, updated_at").single();
     if (created.error) throw created.error;
@@ -33,6 +39,8 @@ export async function PATCH(request: Request) {
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const rate = consumeRateLimit(`claim-answer:${user.id}`, 10, 15 * 60 * 1000);
+    if (!rate.allowed) return NextResponse.json({ error: "Too many verification attempts. Please try again later." }, { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } });
     const body = await request.json() as { claimId?: string; answers?: Record<string, string> };
     if (!body.claimId || !body.answers || typeof body.answers !== "object") return NextResponse.json({ error: "Claim id and answers are required." }, { status: 400 });
     const supabase = getSupabaseAdmin();

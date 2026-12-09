@@ -106,6 +106,8 @@ src/
 ├── lib/supabase/           # Browser, server, admin, and query modules
 └── types/                  # Shared CampusFind domain types
 supabase/migrations/        # Incremental PostgreSQL migrations
+tests/                      # Deterministic unit tests
+docs/EVALUATION_EVIDENCE.md # Criterion-by-criterion evidence and limitations
 ```
 
 ## Local setup
@@ -191,13 +193,21 @@ npm run lint
 npm run build
 ```
 
-These commands pass after the latest security changes. No automated unit, integration, or browser end-to-end test suite is currently committed; live Supabase and Gemini tests should be run with controlled test records before production deployment.
+These commands pass after the latest security changes. The repository includes deterministic unit tests; live Supabase/Gemini integration and browser end-to-end tests should still be run with controlled test records before production deployment.
+
+The repository now includes a Vitest unit-test command and GitHub Actions workflow. Run:
+
+```bash
+npm test
+```
 
 ## Cloud Run deployment
 
-1. Build with `npm run build`.
-2. Start with `npm run start`.
-3. Bind the server to Cloud Run's `PORT` environment variable.
+The repository includes a multi-stage `Dockerfile`, `.dockerignore`, and `/api/health` endpoint.
+
+1. Build with `npm run build` or build the supplied Dockerfile.
+2. Start with `npm run start` (the container listens on Cloud Run's `PORT`).
+3. Configure environment variables through Cloud Run or Secret Manager.
 4. Configure environment variables through Cloud Run or Secret Manager.
 5. Never copy `.env.local` or secrets into the image.
 6. Apply and verify all Supabase migrations.
