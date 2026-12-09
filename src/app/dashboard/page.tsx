@@ -2,9 +2,11 @@ import Link from "next/link";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { DashboardOverviewClient } from "@/components/dashboard/DashboardOverviewClient";
 import { getSupabaseReadiness } from "@/lib/supabase/config";
+import { getLiveDashboardData } from "@/lib/supabase/queries";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
   const readiness = getSupabaseReadiness();
+  const liveData = readiness.configured ? await getLiveDashboardData() : null;
 
   return (
     <DashboardShell
@@ -28,7 +30,7 @@ export default function DashboardPage() {
         </div>
       }
     >
-      <DashboardOverviewClient supabaseConfigured={readiness.configured} />
+      <DashboardOverviewClient supabaseConfigured={readiness.configured} liveData={liveData} />
     </DashboardShell>
   );
 }

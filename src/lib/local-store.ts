@@ -16,6 +16,7 @@ export function useCampusReports() {
       if (raw) {
         const parsed = JSON.parse(raw) as CampusItemReport[];
         if (Array.isArray(parsed)) {
+          // eslint-disable-next-line react-hooks/set-state-in-effect
           setLocalReports(parsed);
         }
       }

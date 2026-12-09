@@ -5,7 +5,6 @@ import Link from "next/link";
 import { Upload, CheckCircle2, Lock, ArrowRight, Image as ImageIcon } from "lucide-react";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { CAMPUS_LOCATIONS } from "@/lib/demo-data";
-import { useCampusReports } from "@/lib/local-store";
 import type { ItemCategory, ReportType } from "@/types/campusfind";
 
 const CATEGORIES: ItemCategory[] = [
@@ -20,8 +19,6 @@ const CATEGORIES: ItemCategory[] = [
 ];
 
 export function ReportItemForm({ type }: { type: ReportType }) {
-  const { addLocalReport } = useCampusReports();
-
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState<ItemCategory>("Electronics");
   const [description, setDescription] = useState("");
@@ -31,44 +28,64 @@ export function ReportItemForm({ type }: { type: ReportType }) {
   useEffect(() => {
     const now = new Date();
     now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setOccurredAt(now.toISOString().slice(0, 16));
   }, []);
   const [privateClueSummary, setPrivateClueSummary] = useState("");
   const [reporterLabel, setReporterLabel] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [submittedId, setSubmittedId] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const isLost = type === "lost";
 
   const handleImageChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 8 * 1024 * 1024) {
+      setError("Choose a JPG, PNG, or WebP image smaller than 8 MB.");
+      return;
+    }
+    setImageFile(file);
     const url = URL.createObjectURL(file);
     setPreviewUrl(url);
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !description.trim() || !privateClueSummary.trim()) {
+      setError("Complete the required report fields before submitting.");
       return;
     }
-
-    const created = addLocalReport({
-      type,
-      title: title.trim(),
-      category,
-      description: description.trim(),
-      location,
-      occurredAt: new Date(occurredAt).toISOString(),
-      imageUrl: previewUrl ?? undefined,
-      privateClueSummary: privateClueSummary.trim(),
-      reporterLabel: reporterLabel.trim() || "Campus Member (Local Session)",
-    });
-
-    setSubmittedId(created.id);
-    setTitle("");
-    setDescription("");
-    setPrivateClueSummary("");
+    setError(null);
+    setIsSubmitting(true);
+    try {
+      const body = new FormData();
+      body.set("type", type);
+      body.set("title", title.trim());
+      body.set("category", category);
+      body.set("description", description.trim());
+      body.set("location", location);
+      body.set("occurredAt", occurredAt);
+      body.set("privateClueSummary", privateClueSummary.trim());
+      body.set("reporterLabel", reporterLabel.trim());
+      if (imageFile) body.set("image", imageFile);
+      const response = await fetch("/api/reports", { method: "POST", body });
+      const result = (await response.json()) as { report?: { id: string }; error?: string };
+      if (!response.ok || !result.report) throw new Error(result.error || "Report submission failed.");
+      setSubmittedId(result.report.id);
+      setTitle("");
+      setDescription("");
+      setPrivateClueSummary("");
+      setImageFile(null);
+      setPreviewUrl(null);
+    } catch (submissionError) {
+      setError(submissionError instanceof Error ? submissionError.message : "Report submission failed.");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -91,10 +108,10 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                   <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                   <div>
                     <p className="font-semibold">
-                      Report saved to local browser session ({submittedId})
+                      Report saved to Supabase ({submittedId})
                     </p>
                     <p className="mt-1 text-xs text-emerald-800">
-                      This record is tagged as <span className="font-semibold">Local Session</span> in the dashboard. Live AI matching and database persistence activate once Supabase and Phase 2 agents are connected.
+                      The server workflow stored the report and evaluated compatible candidates using recorded evidence.
                     </p>
                     <Link
                       href="/dashboard"
@@ -107,6 +124,7 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                 </div>
               </div>
             ) : null}
+            {error ? <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">{error}</div> : null}
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
@@ -235,7 +253,7 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                 type="submit"
                 className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800"
               >
-                {isLost ? "Save Lost Report" : "Save Found Report"}
+                {isSubmitting ? "Analyzing & Saving…" : isLost ? "Save Lost Report" : "Save Found Report"}
               </button>
             </div>
           </form>
@@ -256,7 +274,7 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                 Upload item image
               </span>
               <span className="mt-1 text-xs text-slate-500">
-                PNG, JPG, or WebP previewed locally
+                PNG, JPG, or WebP up to 8 MB
               </span>
               <input
                 type="file"

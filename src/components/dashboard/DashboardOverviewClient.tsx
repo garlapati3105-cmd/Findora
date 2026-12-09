@@ -15,18 +15,23 @@ import { AgentStatusStrip } from "@/components/dashboard/AgentStatusStrip";
 import { computeDashboardMetrics } from "@/lib/dashboard-service";
 import { DEMO_AGENT_EVENTS, DEMO_MATCHES } from "@/lib/demo-data";
 import { useCampusReports } from "@/lib/local-store";
+import type { LiveDashboardData } from "@/lib/supabase/queries";
 
 export function DashboardOverviewClient({
   supabaseConfigured,
+  liveData,
 }: {
   supabaseConfigured: boolean;
+  liveData: LiveDashboardData | null;
 }) {
   const { reports, localCount } = useCampusReports();
-  const metrics = computeDashboardMetrics(reports, DEMO_MATCHES);
+  const visibleReports = liveData?.reports ?? reports;
+  const visibleMatches = liveData?.matches ?? DEMO_MATCHES;
+  const metrics = computeDashboardMetrics(visibleReports, visibleMatches);
 
   return (
     <div className="space-y-6">
-      {!supabaseConfigured ? (
+      {!supabaseConfigured || !liveData ? (
         <div className="flex flex-col justify-between gap-3 rounded-2xl border border-indigo-200/80 bg-indigo-50/70 px-5 py-3.5 text-sm text-indigo-950 sm:flex-row sm:items-center">
           <div className="flex items-start gap-2.5 sm:items-center">
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600 sm:mt-0" />
@@ -90,10 +95,10 @@ export function DashboardOverviewClient({
       {/* Main Content Split */}
       <div className="grid gap-6 xl:grid-cols-12">
         <div className="xl:col-span-8">
-          <RecentReportsTable reports={reports} />
+        <RecentReportsTable reports={visibleReports} />
         </div>
         <div className="xl:col-span-4">
-          <RecentMatchesPanel matches={DEMO_MATCHES} />
+          <RecentMatchesPanel matches={visibleMatches} />
         </div>
       </div>
 

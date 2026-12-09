@@ -19,6 +19,15 @@ export type ReportStatus =
 
 export type DataSourceOrigin = "demo" | "local" | "supabase";
 
+export interface VisionAttributes {
+  category: ItemCategory;
+  objectType: string;
+  color: string;
+  brand: string | null;
+  visibleCharacteristics: string[];
+  confidence: number;
+}
+
 export interface CampusItemReport {
   id: string;
   type: ReportType;
@@ -30,6 +39,8 @@ export interface CampusItemReport {
   createdAt: string; // ISO 8601
   status: ReportStatus;
   imageUrl?: string;
+  imagePath?: string;
+  visionAttributes?: VisionAttributes;
   privateClueSummary: string;
   reporterLabel: string;
   source: DataSourceOrigin;

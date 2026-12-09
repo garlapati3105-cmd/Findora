@@ -1,4 +1,12 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+CampusFind AI is a Next.js lost-and-found workflow for campus operations. Phase 2 adds a server-side Supabase workflow for durable reports, private image storage, Gemini vision attributes, explainable candidate matching, and persisted agent events.
+
+## Phase 2 setup
+
+1. Copy `.env.example` to `.env.local` and set the Supabase URL, anon key, service-role key, and Gemini API key.
+2. Run `supabase/migrations/0001_campusfind_phase2.sql` in the Supabase SQL editor.
+3. Start the app with `npm run dev`.
+
+The service-role key is server-only and must never be prefixed with `NEXT_PUBLIC_`. Without credentials, the existing demo seed remains visible and report submission returns a clear configuration error.
 
 ## Getting Started
 
