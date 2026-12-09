@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f7f8fb;
+  --foreground: #0f172a;
+  --cf-primary: #0f172a;
+  --cf-primary-hover: #1e293b;
+  --cf-indigo: #4f46e5;
+  --cf-surface: #ffffff;
+  --cf-surface-muted: #f8fafc;
+  --cf-border: #e2e8f0;
+  --cf-text-muted: #64748b;
+  --cf-success: #059669;
+  --cf-warning: #b45309;
+  --cf-danger: #e11d48;
 }
 
 @theme inline {
@@ -12,15 +22,59 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+@layer components {
+  .cf-page-title {
+    @apply text-2xl font-semibold leading-tight tracking-[-0.025em] text-slate-950 sm:text-3xl;
+  }
+
+  .cf-section-title {
+    @apply text-lg font-semibold tracking-tight text-slate-900 sm:text-xl;
+  }
+
+  .cf-body {
+    @apply text-sm leading-6 text-slate-600 sm:text-[0.9375rem];
+  }
+
+  .cf-meta {
+    @apply text-xs leading-5 text-slate-500;
+  }
+
+  .cf-eyebrow {
+    @apply text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-indigo-600;
+  }
+
+  .cf-display {
+    @apply text-[2.75rem] font-semibold leading-[1.04] tracking-[-0.055em] text-slate-950 sm:text-6xl lg:text-[4.25rem];
+  }
+
+  .cf-rule-label {
+    @apply flex items-center gap-3 text-[0.6875rem] font-bold uppercase tracking-[0.16em] text-slate-500;
+  }
+
+  .cf-rule-label::after {
+    content: "";
+    @apply h-px flex-1 bg-slate-200;
+  }
+
+  .cf-input {
+    @apply mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-xs outline-none transition placeholder:text-slate-400 hover:border-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100;
+  }
+
+  .cf-button-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 focus:outline-none focus:ring-4 focus:ring-slate-200 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .cf-button-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs transition hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-100 disabled:cursor-not-allowed disabled:opacity-60;
+  }
 }

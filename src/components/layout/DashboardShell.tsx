@@ -60,10 +60,10 @@ export function DashboardShell({
             key={item.href}
             href={item.href}
             onClick={onNavigate}
-            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
+            className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
               active
-                ? "bg-slate-900 text-white shadow-xs"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                ? "bg-slate-900 text-white shadow-sm"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
             }`}
           >
             <Icon className={`h-4 w-4 shrink-0 ${active ? "text-white" : "text-slate-400"}`} />
@@ -75,7 +75,7 @@ export function DashboardShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50/70 text-slate-900">
+    <div className="flex min-h-screen bg-slate-50 text-slate-900">
       {/* Desktop Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white lg:flex">
         <div className="flex h-16 items-center gap-2.5 border-b border-slate-100 px-5">
@@ -156,11 +156,11 @@ export function DashboardShell({
                 <Menu className="h-5 w-5" />
               </button>
               <div>
-                <h1 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
+                <h1 className="cf-page-title text-lg sm:text-xl">
                   {title}
                 </h1>
                 {subtitle ? (
-                  <p className="text-xs text-slate-500 sm:text-sm">{subtitle}</p>
+                  <p className="cf-body text-xs sm:text-sm">{subtitle}</p>
                 ) : null}
               </div>
             </div>
@@ -169,7 +169,7 @@ export function DashboardShell({
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[90rem] flex-1 px-4 py-7 sm:px-6 lg:px-8 lg:py-8">
           {children}
         </main>
       </div>

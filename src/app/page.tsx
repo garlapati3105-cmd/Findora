@@ -48,26 +48,26 @@ const CAMPUS_TRUST_METRICS = [
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
+    <div className="min-h-screen bg-[#f7f8fb] text-slate-900">
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-white">
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-[#fbfcff]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700">
-                <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                PromptWars × NIAT × Aurora University
+              <div className="cf-eyebrow inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50/70 px-3 py-1.5">
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                PromptWars · NIAT · Aurora University
               </div>
 
-              <h1 className="mt-6 text-4xl font-semibold tracking-tight text-slate-950 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.1]">
+              <h1 className="cf-display mt-7 max-w-3xl">
                 Reuniting campus belongings with{" "}
                 <span className="text-indigo-600">intelligent matching</span>{" "}
                 and verified trust.
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              <p className="mt-6 max-w-xl text-[1.0625rem] leading-8 text-slate-600 sm:text-lg">
                 CampusFind AI replaces chaotic campus group chats and paper ledgers with structured intake, multi-agent visual & spatial matching, and private ownership verification.
               </p>
 
@@ -75,14 +75,14 @@ export default function LandingPage() {
               <div className="mt-8 flex flex-wrap items-center gap-3.5">
                 <Link
                   href="/dashboard/report-lost"
-                  className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-xs transition-all hover:bg-slate-800"
+                  className="cf-button-primary px-5 py-3"
                 >
                   <SearchX className="h-4 w-4" />
                   Report a Lost Item
                 </Link>
                 <Link
                   href="/dashboard/report-found"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-xs transition-all hover:bg-slate-50"
+                  className="cf-button-secondary px-5 py-3"
                 >
                   <PackageCheck className="h-4 w-4 text-emerald-600" />
                   Report a Found Item
@@ -99,7 +99,7 @@ export default function LandingPage() {
 
             {/* Right Visual Preview Card */}
             <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-slate-200/90 bg-slate-50/70 p-5 shadow-sm">
+              <div className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-[0_20px_60px_-30px_rgba(15,23,42,0.35)]">
                 <div className="flex items-center justify-between border-b border-slate-200/80 pb-3.5">
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-indigo-600" />
@@ -111,7 +111,7 @@ export default function LandingPage() {
                 </div>
 
                 <div className="mt-4 space-y-3.5">
-                  <div className="rounded-xl border border-slate-200 bg-white p-4">
+                  <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-medium text-rose-600">
                         Lost Report
@@ -178,11 +178,11 @@ export default function LandingPage() {
 
       {/* How It Works */}
       <section id="how-it-works" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+          <div className="max-w-2xl">
+          <p className="cf-eyebrow">
             How CampusFind AI Works
           </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+          <h2 className="mt-3 text-3xl font-semibold leading-tight tracking-[-0.035em] text-slate-950 sm:text-4xl">
             From lost report to verified handover in three structured steps
           </h2>
         </div>
@@ -193,7 +193,7 @@ export default function LandingPage() {
             return (
               <div
                 key={item.step}
-                className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs"
+                className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white">
@@ -203,10 +203,10 @@ export default function LandingPage() {
                     STEP {item.step}
                   </span>
                 </div>
-                <h3 className="mt-5 text-base font-semibold text-slate-900">
+                <h3 className="mt-5 text-lg font-semibold tracking-tight text-slate-950">
                   {item.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2 text-sm leading-6 text-slate-600">
                   {item.description}
                 </p>
               </div>

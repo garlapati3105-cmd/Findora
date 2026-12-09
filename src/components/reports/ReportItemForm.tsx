@@ -141,7 +141,7 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                       ? "e.g., Space Gray MacBook Air M2"
                       : "e.g., Black Leather Wallet"
                   }
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                  className="cf-input"
                 />
               </div>
 
@@ -152,7 +152,7 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as ItemCategory)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  className="cf-input"
                 >
                   {CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
@@ -173,7 +173,7 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Color, brand, size, visible stickers, or case details..."
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                className="cf-input min-h-24 resize-y"
               />
             </div>
 
@@ -185,7 +185,7 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                 <select
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  className="cf-input"
                 >
                   {CAMPUS_LOCATIONS.map((loc) => (
                     <option key={loc} value={loc}>
@@ -204,7 +204,7 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                   required
                   value={occurredAt}
                   onChange={(e) => setOccurredAt(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-none"
+                  className="cf-input"
                 />
               </div>
             </div>
@@ -225,7 +225,7 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                 value={privateClueSummary}
                 onChange={(e) => setPrivateClueSummary(e.target.value)}
                 placeholder="e.g., Lock screen wallpaper, engraved initials, contents inside pocket, last 4 digits of serial..."
-                className="mt-2 w-full rounded-xl border border-amber-200 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-amber-500 focus:outline-none"
+                className="cf-input mt-2 min-h-20 resize-y border-amber-200 focus:border-amber-500 focus:ring-amber-100"
               />
             </div>
 
@@ -238,20 +238,20 @@ export function ReportItemForm({ type }: { type: ReportType }) {
                 value={reporterLabel}
                 onChange={(e) => setReporterLabel(e.target.value)}
                 placeholder="e.g., Sneha V. (B.Tech AI & DS)"
-                className="mt-1.5 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-slate-900 focus:outline-none"
+                className="cf-input"
               />
             </div>
 
             <div className="flex items-center justify-end gap-3 border-t border-slate-100 pt-4">
               <Link
                 href="/dashboard"
-                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="cf-button-secondary"
               >
                 Cancel
               </Link>
               <button
                 type="submit"
-                className="rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-slate-800"
+                className="cf-button-primary px-5"
               >
                 {isSubmitting ? "Analyzing & Saving…" : isLost ? "Save Lost Report" : "Save Found Report"}
               </button>

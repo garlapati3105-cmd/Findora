@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { DashboardOverviewClient } from "@/components/dashboard/DashboardOverviewClient";
 import { getSupabaseReadiness } from "@/lib/supabase/config";
@@ -6,7 +7,6 @@ import { getLiveDashboardData } from "@/lib/supabase/queries";
 
 export default async function DashboardPage() {
   const readiness = getSupabaseReadiness();
-  const liveData = readiness.configured ? await getLiveDashboardData() : null;
 
   return (
     <DashboardShell
@@ -30,7 +30,14 @@ export default async function DashboardPage() {
         </div>
       }
     >
-      <DashboardOverviewClient supabaseConfigured={readiness.configured} liveData={liveData} />
+      <Suspense fallback={<DashboardOverviewClient supabaseConfigured={readiness.configured} liveData={null} />}>
+        <LiveDashboardOverview supabaseConfigured={readiness.configured} />
+      </Suspense>
     </DashboardShell>
   );
+}
+
+async function LiveDashboardOverview({ supabaseConfigured }: { supabaseConfigured: boolean }) {
+  const liveData = supabaseConfigured ? await getLiveDashboardData() : null;
+  return <DashboardOverviewClient supabaseConfigured={supabaseConfigured} liveData={liveData} />;
 }
