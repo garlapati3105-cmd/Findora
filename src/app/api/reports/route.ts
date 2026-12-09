@@ -15,6 +15,8 @@ function text(form: FormData, key: string) { return String(form.get(key) ?? "").
 export async function POST(request: Request) {
   const started = Date.now();
   const agentStarted = new Date().toISOString();
+  const user = await getAuthenticatedUser(request);
+  if (!user) return NextResponse.json({ error: "Authentication required to submit a report." }, { status: 401 });
   try {
     const form = await request.formData();
     const type = text(form, "type") as ReportType;
@@ -45,8 +47,6 @@ export async function POST(request: Request) {
       await recordAgentEvent({ agentName: "Vision Agent", agentRole: "Gemini image attribute extraction", status: "completed", taskSummary: `Extracted structured visual attributes for ${title}`, startedAt: new Date().toISOString(), completedAt: new Date().toISOString(), durationMs: Date.now() - started });
     }
 
-    const user = await getAuthenticatedUser(request);
-    if (!user) return NextResponse.json({ error: "Authentication required to submit a report." }, { status: 401 });
     const reportInsert = await supabase.from("campus_item_reports").insert({ type, title, category, description, location, occurred_at: new Date(occurredAt).toISOString(), status: "open", image_path: imagePath, image_url: null, vision_attributes: visionAttributes, private_clue_summary: privateClueSummary, reporter_label: reporterLabel, owner_id: user?.id ?? null }).select("id, type, title, category, description, location, occurred_at, created_at, status, image_path, vision_attributes, reporter_label").single();
     if (reportInsert.error) throw reportInsert.error;
     const report = reportInsert.data as Record<string, unknown>;
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
       await supabase.from("campus_item_reports").update({ status: "matched" }).in("id", [current.id, ...matches.flatMap((m) => [m.lostReportId, m.foundReportId])]);
     }
     await recordAgentEvent({ agentName: "Matching Agent", agentRole: "Explainable lost-and-found candidate scoring", status: "completed", taskSummary: `Evaluated ${candidatesResult.data?.length ?? 0} compatible candidates and stored ${storedMatches.length} matches`, startedAt: new Date().toISOString(), completedAt: new Date().toISOString(), durationMs: Date.now() - started });
-    for (const match of storedMatches) await supabase.from("campus_notifications").insert({ kind: "match", title: `Potential match detected (${match.confidence_score}%)`, message: `A matching agent found a candidate for ${title}.`, href: "/dashboard/matches" });
+    for (const match of storedMatches) await supabase.from("campus_notifications").insert({ user_id: user.id, kind: "match", title: `Potential match detected (${match.confidence_score}%)`, message: `A matching agent found a candidate for ${title}.`, href: "/dashboard/matches" });
     const reportResponse = { id: current.id, type: current.type, title: current.title, category: current.category, description: current.description, location: current.location, occurredAt: current.occurredAt, createdAt: current.createdAt, status: current.status, imagePath: current.imagePath, visionAttributes: current.visionAttributes, reporterLabel: current.reporterLabel, source: current.source };
     return NextResponse.json({ report: reportResponse, matches: storedMatches });
   } catch (error) {
