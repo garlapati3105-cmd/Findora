@@ -1,10 +1,12 @@
 import { Bot } from "lucide-react";
+import { Suspense } from "react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { AgentStatusBadge, DataSourceBadge } from "@/components/ui/Badge";
 import { DEMO_AGENT_EVENTS } from "@/lib/demo-data";
 import { formatCampusDateTime } from "@/lib/dashboard-service";
 import { getSupabaseReadiness } from "@/lib/supabase/config";
+import { getLiveAgentEvents } from "@/lib/supabase/workflow-queries";
 
 export default function AgentsPage() {
   const readiness = getSupabaseReadiness();
@@ -15,13 +17,23 @@ export default function AgentsPage() {
       title="Agent Activity"
       subtitle="Execution status of specialized intake, matching, verification, and dispatch agents"
     >
-      <Card>
+      <Suspense fallback={<Card><CardHeader title="Multi-Agent Pipeline Log" description="Loading genuine workflow events…" /></Card>}>
+        <LiveAgents configured={readiness.configured} />
+      </Suspense>
+    </DashboardShell>
+  );
+}
+
+async function LiveAgents({ configured }: { configured: boolean }) {
+  const events = configured ? await getLiveAgentEvents() : DEMO_AGENT_EVENTS;
+  if (!events.length) return <Card><CardHeader title="Multi-Agent Pipeline Log" description="No agent executions have been recorded yet." /></Card>;
+  return <Card>
         <CardHeader
           title="Multi-Agent Pipeline Log"
           description="Distinguishes completed, running, failed, and standby workflow events"
         />
         <div className="divide-y divide-slate-100">
-          {DEMO_AGENT_EVENTS.map((event) => (
+          {events.map((event) => (
             <div
               key={event.id}
               className="flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
@@ -60,7 +72,5 @@ export default function AgentsPage() {
             </div>
           ))}
         </div>
-      </Card>
-    </DashboardShell>
-  );
+      </Card>;
 }

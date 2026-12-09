@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Bell, CheckCircle2, Sparkles, ShieldCheck, ArrowRight } from "lucide-react";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { Card, CardHeader } from "@/components/ui/Card";
@@ -6,6 +7,8 @@ import { DataSourceBadge } from "@/components/ui/Badge";
 import { DEMO_NOTIFICATIONS } from "@/lib/demo-data";
 import { formatCampusDateTime } from "@/lib/dashboard-service";
 import { getSupabaseReadiness } from "@/lib/supabase/config";
+import { getLiveNotifications } from "@/lib/supabase/workflow-queries";
+import { NotificationActions } from "@/components/notifications/NotificationActions";
 
 export default function NotificationsPage() {
   const readiness = getSupabaseReadiness();
@@ -16,13 +19,19 @@ export default function NotificationsPage() {
       title="Notifications"
       subtitle="Potential matches, claim updates, and recovery alerts"
     >
-      <Card>
-        <CardHeader
-          title="Campus Alert Feed"
-          description="Real-time alerts activate once Supabase Realtime is connected"
-        />
+      <Suspense fallback={<Card><CardHeader title="Campus Alert Feed" description="Loading notifications…" /></Card>}>
+        <LiveNotifications configured={readiness.configured} />
+      </Suspense>
+    </DashboardShell>
+  );
+}
+
+async function LiveNotifications({ configured }: { configured: boolean }) {
+  const notifications = configured ? await getLiveNotifications() : DEMO_NOTIFICATIONS;
+  return <Card>
+        <CardHeader title="Campus Alert Feed" description={configured ? "Persisted campus notifications" : "Demo mode notifications"} action={configured && notifications.length ? <NotificationActions /> : undefined} />
         <div className="divide-y divide-slate-100">
-          {DEMO_NOTIFICATIONS.map((notif) => {
+          {notifications.length === 0 ? <div className="p-8 text-center text-sm text-slate-500">No notifications yet.</div> : notifications.map((notif) => {
             const Icon =
               notif.kind === "match"
                 ? Sparkles
@@ -72,7 +81,5 @@ export default function NotificationsPage() {
             );
           })}
         </div>
-      </Card>
-    </DashboardShell>
-  );
+      </Card>;
 }

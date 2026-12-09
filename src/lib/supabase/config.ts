@@ -2,6 +2,7 @@ export interface SupabaseReadiness {
   configured: boolean;
   urlPresent: boolean;
   anonKeyPresent: boolean;
+  serverKeyPresent: boolean;
   mode: "supabase" | "demo";
 }
 
@@ -20,12 +21,14 @@ export const SUPABASE_BUCKETS = {
 export function getSupabaseReadiness(): SupabaseReadiness {
   const urlPresent = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL?.trim());
   const anonKeyPresent = Boolean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim());
-  const configured = urlPresent && anonKeyPresent;
+  const serverKeyPresent = Boolean((process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SECRET_KEY)?.trim());
+  const configured = urlPresent && anonKeyPresent && serverKeyPresent;
 
   return {
     configured,
     urlPresent,
     anonKeyPresent,
+    serverKeyPresent,
     mode: configured ? "supabase" : "demo",
   };
 }

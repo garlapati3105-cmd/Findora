@@ -9,7 +9,7 @@ export async function analyzeItemImage(file: File): Promise<VisionAttributes> {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) throw new Error("Gemini is not configured. Set GEMINI_API_KEY to analyze item images.");
   const bytes = Buffer.from(await file.arrayBuffer());
-  const model = new GoogleGenerativeAI(apiKey).getGenerativeModel({ model: process.env.GEMINI_VISION_MODEL || "gemini-2.5-flash" });
+  const model = new GoogleGenerativeAI(apiKey).getGenerativeModel({ model: process.env.GEMINI_VISION_MODEL || "gemini-3.5-flash-lite" });
   const result = await model.generateContent([
     { inlineData: { data: bytes.toString("base64"), mimeType: file.type } },
     "Return only valid JSON with keys category, objectType, color, brand, visibleCharacteristics (array of strings), confidence (0-100). Choose category from Electronics, ID & Cards, Bags & Wallets, Keys, Books & Notes, Accessories, Clothing, Other. Do not infer private ownership clues.",

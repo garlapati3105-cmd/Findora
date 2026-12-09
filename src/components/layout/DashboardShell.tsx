@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -18,6 +19,7 @@ import {
   Database,
 } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
+import { getSupabaseBrowser } from "@/lib/supabase/browser";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -45,6 +47,17 @@ export function DashboardShell({
 }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [authChecked, setAuthChecked] = useState(!supabaseConfigured);
+  const [signedIn, setSignedIn] = useState(!supabaseConfigured);
+
+  useEffect(() => {
+    if (!supabaseConfigured) return;
+    const client = getSupabaseBrowser();
+    if (!client) return;
+    client.auth.getSession().then(({ data }) => { setSignedIn(Boolean(data.session)); setAuthChecked(true); });
+    const { data: listener } = client.auth.onAuthStateChange((_event, session) => setSignedIn(Boolean(session)));
+    return () => listener.subscription.unsubscribe();
+  }, [supabaseConfigured]);
 
   const renderNavLinks = (onNavigate?: () => void) => (
     <nav className="flex flex-col gap-1 px-3 py-4">
@@ -170,7 +183,7 @@ export function DashboardShell({
         </header>
 
         <main className="mx-auto w-full max-w-[90rem] flex-1 px-4 py-7 sm:px-6 lg:px-8 lg:py-8">
-          {children}
+          {!authChecked ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Checking your session…</div> : !signedIn ? <div className="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm"><h2 className="text-lg font-semibold text-slate-950">Sign in required</h2><p className="mt-2 text-sm leading-6 text-slate-600">Sign in to access live campus reports and ownership workflows.</p><Link href="/auth" className="cf-button-primary mt-5">Sign in</Link></div> : children}
         </main>
       </div>
     </div>

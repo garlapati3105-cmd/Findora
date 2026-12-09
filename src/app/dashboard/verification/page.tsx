@@ -5,6 +5,9 @@ import { DataSourceBadge, VerificationStatusBadge } from "@/components/ui/Badge"
 import { DEMO_CLAIMS } from "@/lib/demo-data";
 import { formatCampusDateTime } from "@/lib/dashboard-service";
 import { getSupabaseReadiness } from "@/lib/supabase/config";
+import { Suspense } from "react";
+import { getLiveClaims } from "@/lib/supabase/workflow-queries";
+import { VerificationClaimForm } from "@/components/verification/VerificationClaimForm";
 
 export default function VerificationPage() {
   const readiness = getSupabaseReadiness();
@@ -15,8 +18,16 @@ export default function VerificationPage() {
       title="Ownership Verification"
       subtitle="Private verification challenges protecting campus handovers"
     >
-      <div className="space-y-5">
-        {DEMO_CLAIMS.map((claim) => (
+      <Suspense fallback={<div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Loading verification claims…</div>}>
+        <LiveClaims configured={readiness.configured} />
+      </Suspense>
+    </DashboardShell>
+  );
+}
+
+async function LiveClaims({ configured }: { configured: boolean }) {
+  const claims = configured ? await getLiveClaims() : DEMO_CLAIMS;
+  return <div className="space-y-5">{claims.length === 0 ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">No ownership claims are currently waiting for review.</div> : claims.map((claim) => (
           <Card key={claim.id}>
             <CardHeader
               title={claim.itemTitle}
@@ -59,27 +70,12 @@ export default function VerificationPage() {
                         <Clock className="h-4 w-4 shrink-0 text-amber-500" />
                       )}
                     </div>
-                    <p className="mt-2 text-xs text-slate-600">
-                      {q.claimantAnswer ? (
-                        <>
-                          <span className="font-medium text-slate-800">
-                            Submitted answer:
-                          </span>{" "}
-                          {q.claimantAnswer}
-                        </>
-                      ) : (
-                        <span className="italic text-slate-400">
-                          Awaiting claimant response (Phase 2 interactive flow)
-                        </span>
-                      )}
-                    </p>
+                    <p className="mt-2 text-xs text-slate-600">{q.claimantAnswer ? "Answer submitted for review." : "Awaiting claimant response."}</p>
                   </div>
                 ))}
+                {configured && claim.status === "awaiting_answers" ? <VerificationClaimForm claim={claim} /> : null}
               </div>
             </div>
           </Card>
-        ))}
-      </div>
-    </DashboardShell>
-  );
+        ))}</div>;
 }

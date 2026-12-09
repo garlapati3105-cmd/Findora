@@ -1,0 +1,55 @@
+import { NextResponse } from "next/server";
+import { getSupabaseAdmin, getAuthenticatedUser } from "@/lib/supabase/server";
+import { createHash } from "node:crypto";
+
+function normalized(value: string) { return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+function digest(value: string) { return createHash("sha256").update(normalized(value)).digest("hex"); }
+
+export async function POST(request: Request) {
+  try {
+    if (!await getAuthenticatedUser(request)) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const body = await request.json() as { matchId?: string; claimantName?: string };
+    if (!body.matchId || !body.claimantName?.trim()) return NextResponse.json({ error: "A match and claimant name are required." }, { status: 400 });
+    const supabase = getSupabaseAdmin();
+    const match = await supabase.from("smart_matches").select("id, lost_report_id").eq("id", body.matchId).maybeSingle();
+    if (match.error) throw match.error;
+    if (!match.data) return NextResponse.json({ error: "Match not found." }, { status: 404 });
+    const report = await supabase.from("campus_item_reports").select("id, title, private_clue_summary").eq("id", match.data.lost_report_id).single();
+    if (report.error) throw report.error;
+    const questions = [{ id: crypto.randomUUID(), prompt: "Describe one private identifying detail you recorded for this item." }];
+    const created = await supabase.from("ownership_claims").insert({ match_id: body.matchId, claimant_name: body.claimantName.trim(), status: "awaiting_answers", progress_percent: 0, questions, answer_state: { [questions[0].id]: { expectedHash: digest(String(report.data.private_clue_summary)), answered: false } } }).select("id, match_id, claimant_name, status, progress_percent, questions, updated_at").single();
+    if (created.error) throw created.error;
+    await supabase.from("campus_notifications").insert({ kind: "claim", title: "Ownership verification started", message: `A verification claim was started for ${String(report.data.title)}.`, href: "/dashboard/verification", claim_id: created.data.id, match_id: body.matchId });
+    return NextResponse.json({ claim: created.data });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to create claim." }, { status: 500 });
+  }
+}
+
+export async function PATCH(request: Request) {
+  try {
+    if (!await getAuthenticatedUser(request)) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const body = await request.json() as { claimId?: string; answers?: Record<string, string> };
+    if (!body.claimId || !body.answers || typeof body.answers !== "object") return NextResponse.json({ error: "Claim id and answers are required." }, { status: 400 });
+    const supabase = getSupabaseAdmin();
+    const claim = await supabase.from("ownership_claims").select("id, match_id, status, progress_percent, answer_state").eq("id", body.claimId).single();
+    if (claim.error) throw claim.error;
+    if (["approved", "rejected"].includes(claim.data.status)) return NextResponse.json({ error: "This claim is already closed." }, { status: 409 });
+    const state = (claim.data.answer_state ?? {}) as Record<string, { expectedHash?: string; answered?: boolean }>;
+    let correct = 0;
+    for (const [questionId, answer] of Object.entries(body.answers)) {
+      if (!answer?.trim() || !state[questionId]?.expectedHash) continue;
+      state[questionId].answered = digest(answer) === state[questionId].expectedHash;
+      if (state[questionId].answered) correct += 1;
+    }
+    const total = Math.max(Object.keys(state).length, 1);
+    const progress = Math.round((Object.values(state).filter((value) => value.answered).length / total) * 100);
+    const status = progress === 100 ? "under_review" : "awaiting_answers";
+    const updated = await supabase.from("ownership_claims").update({ answer_state: state, progress_percent: progress, status, updated_at: new Date().toISOString() }).eq("id", body.claimId).select("id, status, progress_percent, updated_at").single();
+    if (updated.error) throw updated.error;
+    await supabase.from("campus_notifications").insert({ kind: "claim", title: status === "under_review" ? "Claim submitted for review" : "Verification answer received", message: status === "under_review" ? "A claim is ready for authorized review." : "A verification answer was recorded.", href: "/dashboard/verification", claim_id: body.claimId, match_id: claim.data.match_id });
+    return NextResponse.json({ claim: updated.data, correctAnswers: correct });
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "Unable to evaluate claim." }, { status: 500 });
+  }
+}

@@ -10,7 +10,7 @@ export interface LiveDashboardData {
 }
 
 export async function getLiveDashboardData(): Promise<LiveDashboardData | null> {
-  if (!getSupabaseReadiness().configured || !process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) return null;
+  if (!getSupabaseReadiness().configured) return null;
   const supabase = getSupabaseAdmin();
   const [reportsResult, matchesResult] = await Promise.all([
     supabase.from("campus_item_reports").select("*").order("created_at", { ascending: false }).limit(200),

@@ -6,6 +6,7 @@ import { Upload, CheckCircle2, Lock, ArrowRight, Image as ImageIcon } from "luci
 import { Card, CardHeader } from "@/components/ui/Card";
 import { CAMPUS_LOCATIONS } from "@/lib/demo-data";
 import type { ItemCategory, ReportType } from "@/types/campusfind";
+import { getSupabaseBrowser } from "@/lib/supabase/browser";
 
 const CATEGORIES: ItemCategory[] = [
   "Electronics",
@@ -72,7 +73,10 @@ export function ReportItemForm({ type }: { type: ReportType }) {
       body.set("privateClueSummary", privateClueSummary.trim());
       body.set("reporterLabel", reporterLabel.trim());
       if (imageFile) body.set("image", imageFile);
-      const response = await fetch("/api/reports", { method: "POST", body });
+      const authClient = getSupabaseBrowser();
+      const session = authClient ? (await authClient.auth.getSession()).data.session : null;
+      if (!session) throw new Error("Sign in before submitting a report.");
+      const response = await fetch("/api/reports", { method: "POST", headers: { Authorization: `Bearer ${session.access_token}` }, body });
       const result = (await response.json()) as { report?: { id: string }; error?: string };
       if (!response.ok || !result.report) throw new Error(result.error || "Report submission failed.");
       setSubmittedId(result.report.id);
