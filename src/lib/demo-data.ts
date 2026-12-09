@@ -1,0 +1,348 @@
+import type {
+  AgentWorkflowEvent,
+  CampusItemReport,
+  CampusNotification,
+  OwnershipClaim,
+  SmartMatch,
+} from "@/types/campusfind";
+
+export const CAMPUS_LOCATIONS = [
+  "Aurora Central Library — 2nd Floor",
+  "NIAT Innovation Lab — Block B",
+  "Main Cafeteria & Food Court",
+  "Auditorium & Seminar Hall",
+  "Engineering Block A — Lecture Hall 104",
+  "Sports Complex & Basketball Court",
+  "Campus Shuttle Bay",
+  "Student Activity Center",
+] as const;
+
+export const DEMO_REPORTS: CampusItemReport[] = [
+  {
+    id: "rep-lost-101",
+    type: "lost",
+    title: "Space Gray MacBook Air M2 (13-inch)",
+    category: "Electronics",
+    description:
+      "13-inch Space Gray MacBook Air in a charcoal felt sleeve. Has a small NIAT hackathon sticker on the bottom shell.",
+    location: "NIAT Innovation Lab — Block B",
+    occurredAt: "2026-12-08T16:30:00+05:30",
+    createdAt: "2026-12-08T17:10:00+05:30",
+    status: "verification_pending",
+    privateClueSummary: "Wallpaper photo & serial last 4 digits provided",
+    reporterLabel: "Aarav S. (B.Tech CSE)",
+    source: "demo",
+  },
+  {
+    id: "rep-found-204",
+    type: "found",
+    title: "Apple MacBook Air in Charcoal Sleeve",
+    category: "Electronics",
+    description:
+      "Found left under Desk 14 near the power strip after the evening AI workshop. Turned in to the Block B security desk.",
+    location: "NIAT Innovation Lab — Block B",
+    occurredAt: "2026-12-08T18:05:00+05:30",
+    createdAt: "2026-12-08T18:20:00+05:30",
+    status: "matched",
+    privateClueSummary: "Sticker pattern & lock-screen name recorded",
+    reporterLabel: "Campus Security — Block B",
+    source: "demo",
+  },
+  {
+    id: "rep-lost-102",
+    type: "lost",
+    title: "Aurora University Student ID & Metro Card",
+    category: "ID & Cards",
+    description:
+      "Clear vertical badge holder on a navy lanyard containing Aurora University ID and Hyderabad Metro smart card.",
+    location: "Main Cafeteria & Food Court",
+    occurredAt: "2026-12-08T13:15:00+05:30",
+    createdAt: "2026-12-08T14:00:00+05:30",
+    status: "matched",
+    privateClueSummary: "Student roll number & card sticker verified",
+    reporterLabel: "Diya R. (AI & DS)",
+    source: "demo",
+  },
+  {
+    id: "rep-found-205",
+    type: "found",
+    title: "Navy Lanyard with University ID Holder",
+    category: "ID & Cards",
+    description:
+      "Picked up near the cafeteria billing counter. Handed over to Student Services desk.",
+    location: "Main Cafeteria & Food Court",
+    occurredAt: "2026-12-08T13:40:00+05:30",
+    createdAt: "2026-12-08T13:55:00+05:30",
+    status: "matched",
+    privateClueSummary: "ID number masked for owner verification",
+    reporterLabel: "Priya M. (Staff)",
+    source: "demo",
+  },
+  {
+    id: "rep-lost-103",
+    type: "lost",
+    title: "Sony WH-1000XM5 Matte Black Headphones",
+    category: "Electronics",
+    description:
+      "Matte black over-ear wireless headphones inside a hard zip case with a braided USB-C cable.",
+    location: "Aurora Central Library — 2nd Floor",
+    occurredAt: "2026-12-07T19:00:00+05:30",
+    createdAt: "2026-12-07T20:15:00+05:30",
+    status: "open",
+    privateClueSummary: "Custom EQ preset & Bluetooth device name",
+    reporterLabel: "Rohan K. (ECE)",
+    source: "demo",
+  },
+  {
+    id: "rep-found-206",
+    type: "found",
+    title: "Silver Keyring with 3 Keys & Blue Tag",
+    category: "Keys",
+    description:
+      "Found on the bleachers near the outdoor basketball court. Has a small blue plastic fob.",
+    location: "Sports Complex & Basketball Court",
+    occurredAt: "2026-12-07T17:45:00+05:30",
+    createdAt: "2026-12-07T18:10:00+05:30",
+    status: "recovered",
+    privateClueSummary: "Engraved key code confirmed by owner",
+    reporterLabel: "Vikram T. (Sports Dept)",
+    source: "demo",
+  },
+  {
+    id: "rep-lost-104",
+    type: "lost",
+    title: "Hostel & Bike Keyring (Blue Tag)",
+    category: "Keys",
+    description:
+      "Three keys on a steel ring with a faded blue tag. Dropped near the sports complex.",
+    location: "Sports Complex & Basketball Court",
+    occurredAt: "2026-12-07T17:30:00+05:30",
+    createdAt: "2026-12-07T18:00:00+05:30",
+    status: "recovered",
+    privateClueSummary: "Key count & tag marking matched",
+    reporterLabel: "Karthik N. (CSE)",
+    source: "demo",
+  },
+  {
+    id: "rep-found-207",
+    type: "found",
+    title: "Black Leather Bifold Wallet",
+    category: "Bags & Wallets",
+    description:
+      "Found on the front row seat of Lecture Hall 104 after the morning algorithms class.",
+    location: "Engineering Block A — Lecture Hall 104",
+    occurredAt: "2026-12-09T09:45:00+05:30",
+    createdAt: "2026-12-09T10:05:00+05:30",
+    status: "open",
+    privateClueSummary: "Card issuer & inner pocket note recorded",
+    reporterLabel: "Ananya P. (CSE)",
+    source: "demo",
+  },
+];
+
+export const DEMO_MATCHES: SmartMatch[] = [
+  {
+    id: "match-301",
+    lostReportId: "rep-lost-101",
+    foundReportId: "rep-found-204",
+    lostItemTitle: "Space Gray MacBook Air M2 (13-inch)",
+    foundItemTitle: "Apple MacBook Air in Charcoal Sleeve",
+    confidenceScore: 94,
+    status: "verification_sent",
+    evidence: [
+      {
+        signal: "Location Proximity",
+        detail: "Both logged in NIAT Innovation Lab — Block B",
+        weight: 96,
+      },
+      {
+        signal: "Temporal Window",
+        detail: "Found 95 minutes after last seen timestamp",
+        weight: 91,
+      },
+      {
+        signal: "Category & Specs",
+        detail: "Electronics • MacBook Air + charcoal sleeve match",
+        weight: 95,
+      },
+    ],
+    createdAt: "2026-12-08T18:22:00+05:30",
+    source: "demo",
+  },
+  {
+    id: "match-302",
+    lostReportId: "rep-lost-102",
+    foundReportId: "rep-found-205",
+    lostItemTitle: "Aurora University Student ID & Metro Card",
+    foundItemTitle: "Navy Lanyard with University ID Holder",
+    confidenceScore: 89,
+    status: "pending_review",
+    evidence: [
+      {
+        signal: "Location Proximity",
+        detail: "Same zone: Main Cafeteria & Food Court",
+        weight: 95,
+      },
+      {
+        signal: "Temporal Window",
+        detail: "25 minutes between loss and discovery",
+        weight: 94,
+      },
+      {
+        signal: "Visual Similarity",
+        detail: "Navy lanyard & clear vertical badge holder",
+        weight: 82,
+      },
+    ],
+    createdAt: "2026-12-08T14:03:00+05:30",
+    source: "demo",
+  },
+  {
+    id: "match-303",
+    lostReportId: "rep-lost-104",
+    foundReportId: "rep-found-206",
+    lostItemTitle: "Hostel & Bike Keyring (Blue Tag)",
+    foundItemTitle: "Silver Keyring with 3 Keys & Blue Tag",
+    confidenceScore: 97,
+    status: "verified",
+    evidence: [
+      {
+        signal: "Category & Specs",
+        detail: "3 keys + blue plastic tag confirmed",
+        weight: 98,
+      },
+      {
+        signal: "Location Proximity",
+        detail: "Sports Complex & Basketball Court",
+        weight: 97,
+      },
+    ],
+    createdAt: "2026-12-07T18:12:00+05:30",
+    source: "demo",
+  },
+];
+
+export const DEMO_CLAIMS: OwnershipClaim[] = [
+  {
+    id: "claim-401",
+    matchId: "match-301",
+    itemTitle: "Space Gray MacBook Air M2 (13-inch)",
+    claimantName: "Aarav S.",
+    status: "under_review",
+    progressPercent: 67,
+    questions: [
+      {
+        id: "q1",
+        prompt: "What sticker or marking is on the bottom shell of the laptop?",
+        claimantAnswer: "Circular NIAT PromptWars sticker near the right hinge",
+      },
+      {
+        id: "q2",
+        prompt: "What is the lock-screen user display name?",
+        claimantAnswer: "Aarav Sharma",
+      },
+      {
+        id: "q3",
+        prompt: "Confirm the last 4 characters of the serial number.",
+      },
+    ],
+    updatedAt: "2026-12-08T19:05:00+05:30",
+    source: "demo",
+  },
+  {
+    id: "claim-402",
+    matchId: "match-303",
+    itemTitle: "Hostel & Bike Keyring (Blue Tag)",
+    claimantName: "Karthik N.",
+    status: "approved",
+    progressPercent: 100,
+    questions: [
+      {
+        id: "q1",
+        prompt: "How many keys are on the ring and what brand is the bike key?",
+        claimantAnswer: "3 keys total, Royal Enfield key + 2 hostel padlock keys",
+      },
+    ],
+    updatedAt: "2026-12-07T19:30:00+05:30",
+    source: "demo",
+  },
+];
+
+export const DEMO_NOTIFICATIONS: CampusNotification[] = [
+  {
+    id: "notif-501",
+    kind: "match",
+    title: "High-confidence match (94%) detected",
+    message:
+      "Your Space Gray MacBook Air report matched an item turned in at NIAT Innovation Lab — Block B.",
+    createdAt: "2026-12-08T18:22:00+05:30",
+    read: false,
+    href: "/dashboard/matches",
+    source: "demo",
+  },
+  {
+    id: "notif-502",
+    kind: "claim",
+    title: "Ownership verification in progress",
+    message:
+      "2 of 3 verification prompts answered for MacBook Air M2. Security desk review pending.",
+    createdAt: "2026-12-08T19:05:00+05:30",
+    read: false,
+    href: "/dashboard/verification",
+    source: "demo",
+  },
+  {
+    id: "notif-503",
+    kind: "recovery",
+    title: "Item marked recovered",
+    message:
+      "Hostel & Bike Keyring (Blue Tag) was verified and handed over at Sports Complex.",
+    createdAt: "2026-12-07T19:35:00+05:30",
+    read: true,
+    href: "/dashboard/verification",
+    source: "demo",
+  },
+];
+
+export const DEMO_AGENT_EVENTS: AgentWorkflowEvent[] = [
+  {
+    id: "agt-01",
+    agentName: "Intake & Vision Triage Agent",
+    agentRole: "Image feature extraction & category normalization",
+    status: "completed",
+    taskSummary: "Normalized 8 campus reports and extracted attribute tags (Demo Seed)",
+    startedAt: "2026-12-09T10:05:00+05:30",
+    completedAt: "2026-12-09T10:05:04+05:30",
+    durationMs: 4120,
+    source: "demo",
+  },
+  {
+    id: "agt-02",
+    agentName: "Semantic & Spatial Matcher",
+    agentRole: "Cross-referencing lost & found embeddings + campus zones",
+    status: "completed",
+    taskSummary: "Evaluated candidate pairs across Block B, Cafeteria, and Sports Complex",
+    startedAt: "2026-12-09T10:05:05+05:30",
+    completedAt: "2026-12-09T10:05:08+05:30",
+    durationMs: 3280,
+    source: "demo",
+  },
+  {
+    id: "agt-03",
+    agentName: "Ownership Verification Agent",
+    agentRole: "Private clue challenge generation & privacy redaction",
+    status: "idle",
+    taskSummary: "Awaiting live Supabase & AI pipeline connection (Phase 2)",
+    startedAt: "2026-12-09T10:05:10+05:30",
+    source: "demo",
+  },
+  {
+    id: "agt-04",
+    agentName: "Recovery & Notification Dispatcher",
+    agentRole: "Real-time campus alerts & handover scheduling",
+    status: "idle",
+    taskSummary: "Ready for webhook / Supabase Realtime integration",
+    startedAt: "2026-12-09T10:05:10+05:30",
+    source: "demo",
+  },
+];
